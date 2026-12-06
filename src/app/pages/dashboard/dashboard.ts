@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { forkJoin, catchError, of } from 'rxjs';
 
@@ -15,6 +15,7 @@ import { SalaryService, SalaryData } from '../../services/salary';
   styleUrl: './dashboard.css',
 })
 export class Dashboard implements OnInit {
+  private cdr = inject(ChangeDetectorRef);
   loading = true;
   error: string | null = null;
 
@@ -44,13 +45,39 @@ export class Dashboard implements OnInit {
     this.loading = true;
     this.error = null;
 
+    let failedRequests = 0;
+
     forkJoin({
-      employees: this.employeeService.getEmployees().pipe(catchError(() => of([] as EmployeeData[]))),
-      departments: this.departmentService.getDepartments().pipe(catchError(() => of([]))),
-      roles: this.roleService.getRoles().pipe(catchError(() => of([]))),
-      salaries: this.salaryService.getSalaries().pipe(catchError(() => of([]))),
+      employees: this.employeeService.getEmployees().pipe(
+        catchError(() => {
+          failedRequests++;
+          return of([] as EmployeeData[]);
+        }),
+      ),
+      departments: this.departmentService.getDepartments().pipe(
+        catchError(() => {
+          failedRequests++;
+          return of([]);
+        }),
+      ),
+      roles: this.roleService.getRoles().pipe(
+        catchError(() => {
+          failedRequests++;
+          return of([]);
+        }),
+      ),
+      salaries: this.salaryService.getSalaries().pipe(
+        catchError(() => {
+          failedRequests++;
+          return of([] as SalaryData[]);
+        }),
+      ),
     }).subscribe({
       next: ({ employees, departments, roles, salaries }) => {
+        if (failedRequests === 4) {
+          this.error = 'Failed to load dashboard data. Please make sure the backend is running and you are logged in.';
+        }
+
         this.totalEmployees = employees?.length ?? 0;
         this.totalDepartments = departments?.length ?? 0;
         this.totalRoles = roles?.length ?? 0;
@@ -67,11 +94,13 @@ export class Dashboard implements OnInit {
           .slice(0, 3);
 
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (err) => {
         console.error('Dashboard load error:', err);
         this.error = 'Failed to load dashboard data. Please check your connection and try again.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }

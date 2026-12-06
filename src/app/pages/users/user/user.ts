@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { UserService, UserData } from '../../../services/user';
@@ -13,6 +13,7 @@ import { AuthService } from '../../../auth/auth.service';
 })
 export class User implements OnInit {
   private authService = inject(AuthService);
+  private cdr = inject(ChangeDetectorRef);
   users: UserData[] = [];
 
   newUser: Omit<UserData, 'id'> = {
@@ -51,12 +52,14 @@ export class User implements OnInit {
       next: (data: UserData[]) => {
         this.users = data;
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (error: any) => {
         console.error('Error loading users:', error);
         this.errorMessage =
           'Failed to load users. Please make sure the backend is running.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -95,12 +98,14 @@ export class User implements OnInit {
         }
         this.resetForm();
         this.saving = false;
+        this.cdr.markForCheck();
       },
       error: (error: any) => {
         console.error('Error saving user:', error);
         this.errorMessage =
           error.error?.message || error.error?.error || 'Failed to save user.';
         this.saving = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -131,12 +136,14 @@ export class User implements OnInit {
         this.users = this.users.filter((u) => u.id !== id);
         this.successMessage = 'User deleted successfully.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (error: any) => {
         console.error('Error deleting user:', error);
         this.errorMessage =
           error.error?.message || error.error?.error || 'Failed to delete user.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }

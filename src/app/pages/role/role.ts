@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { RoleService, RoleData } from '../../services/role';
@@ -13,6 +13,7 @@ import { AuthService } from '../../auth/auth.service';
 })
 export class Role implements OnInit {
   private authService = inject(AuthService);
+  private cdr = inject(ChangeDetectorRef);
   roles: RoleData[] = [];
 
   newRole: Omit<RoleData, 'id'> = {
@@ -48,12 +49,14 @@ export class Role implements OnInit {
       next: (data: RoleData[]) => {
         this.roles = data;
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (error: any) => {
         console.error('Error loading roles:', error);
         this.errorMessage =
           'Failed to load roles. Please make sure the backend is running.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -92,12 +95,14 @@ export class Role implements OnInit {
         }
         this.resetForm();
         this.saving = false;
+        this.cdr.markForCheck();
       },
       error: (error: any) => {
         console.error('Error saving role:', error);
         this.errorMessage =
           error.error?.message || error.error?.error || 'Failed to save role.';
         this.saving = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -125,12 +130,14 @@ export class Role implements OnInit {
         this.roles = this.roles.filter((r) => r.id !== id);
         this.successMessage = 'Role deleted successfully.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (error: any) => {
         console.error('Error deleting role:', error);
         this.errorMessage =
           error.error?.message || error.error?.error || 'Failed to delete role.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }

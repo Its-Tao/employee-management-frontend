@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { SalaryService, SalaryData } from '../../../services/salary';
@@ -13,6 +13,7 @@ import { AuthService } from '../../../auth/auth.service';
 })
 export class Salary implements OnInit {
   private authService = inject(AuthService);
+  private cdr = inject(ChangeDetectorRef);
   salaries: SalaryData[] = [];
 
   newSalary: Omit<SalaryData, 'id'> = {
@@ -53,12 +54,14 @@ export class Salary implements OnInit {
       next: (data: SalaryData[]) => {
         this.salaries = data;
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (error: any) => {
         console.error('Error loading salaries:', error);
         this.errorMessage =
           'Failed to load salaries. Please make sure the backend is running.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -97,12 +100,14 @@ export class Salary implements OnInit {
         }
         this.resetForm();
         this.saving = false;
+        this.cdr.markForCheck();
       },
       error: (error: any) => {
         console.error('Error saving salary:', error);
         this.errorMessage =
           error.error?.message || error.error?.error || 'Failed to save salary record.';
         this.saving = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -131,12 +136,14 @@ export class Salary implements OnInit {
         this.salaries = this.salaries.filter((s) => s.id !== id);
         this.successMessage = 'Salary record deleted successfully.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (error: any) => {
         console.error('Error deleting salary:', error);
         this.errorMessage =
           error.error?.message || error.error?.error || 'Failed to delete salary record.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }

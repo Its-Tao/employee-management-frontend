@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { DepartmentService, DepartmentData } from '../../services/department';
@@ -13,6 +13,7 @@ import { AuthService } from '../../auth/auth.service';
 })
 export class Department implements OnInit {
   private authService = inject(AuthService);
+  private cdr = inject(ChangeDetectorRef);
   departments: DepartmentData[] = [];
 
   newDepartment: Omit<DepartmentData, 'id'> = {
@@ -52,12 +53,14 @@ export class Department implements OnInit {
       next: (data: DepartmentData[]) => {
         this.departments = data;
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (error: any) => {
         console.error('Error loading departments:', error);
         this.errorMessage =
           'Failed to load departments. Please make sure the backend is running.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -96,12 +99,14 @@ export class Department implements OnInit {
         }
         this.resetForm();
         this.saving = false;
+        this.cdr.markForCheck();
       },
       error: (error: any) => {
         console.error('Error saving department:', error);
         this.errorMessage =
           error.error?.message || error.error?.error || 'Failed to save department.';
         this.saving = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -129,12 +134,14 @@ export class Department implements OnInit {
         this.departments = this.departments.filter((d) => d.id !== id);
         this.successMessage = 'Department deleted successfully.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (error: any) => {
         console.error('Error deleting department:', error);
         this.errorMessage =
           error.error?.message || error.error?.error || 'Failed to delete department.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }

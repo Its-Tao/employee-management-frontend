@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -14,6 +14,7 @@ import { AuthService } from '../../auth/auth.service';
 })
 export class Employee implements OnInit {
   private authService = inject(AuthService);
+  private cdr = inject(ChangeDetectorRef);
   employees: EmployeeData[] = [];
 
   newEmployee: Omit<EmployeeData, 'id' | 'departmentName'> = {
@@ -58,12 +59,14 @@ export class Employee implements OnInit {
       next: (data: EmployeeData[]) => {
         this.employees = data;
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (error: any) => {
         console.error('Error loading employees:', error);
         this.errorMessage =
           'Failed to load employees. Please make sure the backend is running.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -102,12 +105,14 @@ export class Employee implements OnInit {
         }
         this.resetForm();
         this.saving = false;
+        this.cdr.markForCheck();
       },
       error: (error: any) => {
         console.error('Error saving employee:', error);
         this.errorMessage =
           error.error?.message || error.error?.error || 'Failed to save employee.';
         this.saving = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -140,12 +145,14 @@ export class Employee implements OnInit {
         this.employees = this.employees.filter((employee) => employee.id !== id);
         this.successMessage = 'Employee deleted successfully.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (error: any) => {
         console.error('Error deleting employee:', error);
         this.errorMessage =
           error.error?.message || error.error?.error || 'Failed to delete employee.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }

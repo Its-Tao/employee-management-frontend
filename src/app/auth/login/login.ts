@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { AuthService, LoginRequest } from '../auth.service';
@@ -13,6 +13,7 @@ import { AuthService, LoginRequest } from '../auth.service';
 export class Login implements OnInit {
 
   private route = inject(ActivatedRoute);
+  private cdr = inject(ChangeDetectorRef);
 
   credentials: LoginRequest = {
     username: '',
@@ -46,12 +47,14 @@ export class Login implements OnInit {
 
       next: (response) => {
         this.isLoading = false;
+        this.cdr.markForCheck();
         console.log('Login successful:', response);
         this.router.navigate(['/dashboard']);
       },
 
       error: (error) => {
         this.isLoading = false;
+        this.cdr.markForCheck();
         console.error('Login error:', error);
 
         // Network error: backend not reachable at all
