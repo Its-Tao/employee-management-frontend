@@ -2,7 +2,6 @@
 
   <!-- Page Header -->
   <div class="mb-6">
-
     <h2 class="text-2xl font-bold text-gray-800">
       Users
     </h2>
@@ -10,269 +9,213 @@
     <p class="text-gray-500 mt-1">
       Manage system users
     </p>
-
   </div>
 
+  <!-- Error / Success messages -->
+  @if (errorMessage) {
+    <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded mb-6">
+      {{ errorMessage }}
+    </div>
+  }
+  @if (successMessage) {
+    <div class="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded mb-6">
+      {{ successMessage }}
+    </div>
+  }
 
-  <!-- Add / Edit User Form -->
-  <div class="bg-white rounded-lg shadow p-6 mb-6">
+  <!-- Loading state -->
+  @if (loading) {
+    <div class="text-center py-20 text-gray-500">
+      <p class="animate-pulse">Loading users...</p>
+    </div>
+  } @else {
+    <!-- Add / Edit User Form -->
+    <div class="bg-white rounded-lg shadow p-6 mb-6">
 
-    <h3 class="text-lg font-semibold text-gray-800 mb-5">
-
-      @if (editingUserId === null) {
-        Add User
-      } @else {
-        Edit User
-      }
-
-    </h3>
-
-
-    <form
-      (ngSubmit)="editingUserId === null
-        ? addUser()
-        : updateUser()">
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-
-
-        <!-- Username -->
-        <div>
-
-          <label class="block text-sm font-medium text-gray-700 mb-2">
-            Username
-          </label>
-
-          <input
-            type="text"
-            name="username"
-            [(ngModel)]="newUser.username"
-            placeholder="Enter username"
-            class="w-full border border-gray-300 rounded-lg px-4 py-2.5">
-
-        </div>
-
-
-        <!-- Email -->
-        <div>
-
-          <label class="block text-sm font-medium text-gray-700 mb-2">
-            Email
-          </label>
-
-          <input
-            type="email"
-            name="email"
-            [(ngModel)]="newUser.email"
-            placeholder="Enter email"
-            class="w-full border border-gray-300 rounded-lg px-4 py-2.5">
-
-        </div>
-
-
-        <!-- Password -->
-        <div>
-
-          <label class="block text-sm font-medium text-gray-700 mb-2">
-            Password
-          </label>
-
-          <input
-            type="password"
-            name="password"
-            [(ngModel)]="newUser.password"
-            placeholder="Enter password"
-            class="w-full border border-gray-300 rounded-lg px-4 py-2.5">
-
-        </div>
-
-
-        <!-- Employee ID -->
-        <div>
-
-          <label class="block text-sm font-medium text-gray-700 mb-2">
-            Employee ID
-          </label>
-
-          <input
-            type="number"
-            name="employeeId"
-            [(ngModel)]="newUser.employeeId"
-            placeholder="Enter employee ID"
-            class="w-full border border-gray-300 rounded-lg px-4 py-2.5">
-
-        </div>
-
-
-        <!-- Role ID -->
-        <div>
-
-          <label class="block text-sm font-medium text-gray-700 mb-2">
-            Role ID
-          </label>
-
-          <input
-            type="number"
-            name="roleId"
-            [(ngModel)]="newUser.roleId"
-            placeholder="Enter role ID"
-            class="w-full border border-gray-300 rounded-lg px-4 py-2.5">
-
-        </div>
-
-      </div>
-
-
-      <!-- Buttons -->
-      <div class="flex justify-end gap-3 mt-6">
-
-        @if (editingUserId !== null) {
-
-          <button
-            type="button"
-            (click)="resetForm()"
-            class="border border-gray-300 text-gray-700 px-5 py-2.5 rounded-lg hover:bg-gray-100 transition">
-
-            Cancel
-
-          </button>
-
+      <h3 class="text-lg font-semibold text-gray-800 mb-5">
+        @if (editingUserId === null) {
+          Add User
+        } @else {
+          Edit User
         }
-
-
-        <button
-          type="submit"
-          class="bg-blue-600 text-white px-5 py-2.5 rounded-lg hover:bg-blue-700 transition">
-
-          @if (editingUserId === null) {
-            Save User
-          } @else {
-            Update User
-          }
-
-        </button>
-
-      </div>
-
-    </form>
-
-  </div>
-
-
-  <!-- User List -->
-  <div class="bg-white rounded-lg shadow overflow-hidden">
-
-    <div class="p-5 border-b">
-
-      <h3 class="text-lg font-semibold text-gray-800">
-        User List
       </h3>
 
-      <p class="text-sm text-gray-500 mt-1">
-        Users registered in the system
-      </p>
+      <form
+        (ngSubmit)="editingUserId === null ? addUser() : updateUser()">
 
-    </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
 
-
-    <div class="overflow-x-auto">
-
-      <table class="w-full">
-
-        <thead class="bg-gray-100">
-
-          <tr>
-
-            <th class="text-left p-4">
-              ID
-            </th>
-
-            <th class="text-left p-4">
+          <!-- Username -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
               Username
-            </th>
+            </label>
 
-            <th class="text-left p-4">
+            <input
+              type="text"
+              name="username"
+              [(ngModel)]="newUser.username"
+              placeholder="Enter username"
+              class="w-full border border-gray-300 rounded-lg px-4 py-2.5"
+              required>
+          </div>
+
+          <!-- Email -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
               Email
-            </th>
+            </label>
 
-            <th class="text-left p-4">
-              Employee ID
-            </th>
+            <input
+              type="email"
+              name="email"
+              [(ngModel)]="newUser.email"
+              placeholder="Enter email"
+              class="w-full border border-gray-300 rounded-lg px-4 py-2.5"
+              required>
+          </div>
 
-            <th class="text-left p-4">
+          <!-- Password -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Password
+            </label>
+
+            <input
+              type="password"
+              name="password"
+              [(ngModel)]="newUser.password"
+              placeholder="Enter password"
+              class="w-full border border-gray-300 rounded-lg px-4 py-2.5"
+              [required]="editingUserId === null">
+          </div>
+
+          <!-- Employee ID -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Employee ID (optional)
+            </label>
+
+            <input
+              type="number"
+              name="employeeId"
+              [(ngModel)]="newUser.employeeId"
+              placeholder="Enter employee ID"
+              class="w-full border border-gray-300 rounded-lg px-4 py-2.5">
+          </div>
+
+          <!-- Role ID -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
               Role ID
-            </th>
+            </label>
 
-            <th class="text-left p-4">
-              Actions
-            </th>
+            <input
+              type="number"
+              name="roleId"
+              [(ngModel)]="newUser.roleId"
+              placeholder="Enter role ID"
+              class="w-full border border-gray-300 rounded-lg px-4 py-2.5"
+              required>
+          </div>
 
-          </tr>
+        </div>
 
-        </thead>
+        <!-- Buttons -->
+        <div class="flex justify-end gap-3 mt-6">
 
-
-        <tbody>
-
-          @for (user of users; track user.id) {
-
-            <tr class="border-t hover:bg-gray-50">
-
-              <td class="p-4">
-                {{ user.id }}
-              </td>
-
-              <td class="p-4">
-                {{ user.username }}
-              </td>
-
-              <td class="p-4">
-                {{ user.email }}
-              </td>
-
-              <td class="p-4">
-                {{ user.employeeId }}
-              </td>
-
-              <td class="p-4">
-                {{ user.roleId }}
-              </td>
-
-              <td class="p-4">
-
-                <!-- Edit -->
-                <button
-                  type="button"
-                  (click)="editUser(user)"
-                  class="text-blue-600 mr-4 hover:text-blue-800">
-
-                  Edit
-
-                </button>
-
-
-                <!-- Delete -->
-                <button
-                  type="button"
-                  (click)="deleteUser(user.id)"
-                  class="text-red-600 hover:text-red-800">
-
-                  Delete
-
-                </button>
-
-              </td>
-
-            </tr>
-
+          @if (editingUserId !== null) {
+            <button
+              type="button"
+              (click)="resetForm()"
+              [disabled]="saving"
+              class="border border-gray-300 text-gray-700 px-5 py-2.5 rounded-lg hover:bg-gray-100 transition disabled:opacity-50 disabled:cursor-not-allowed">
+              Cancel
+            </button>
           }
 
-        </tbody>
+          <button
+            type="submit"
+            [disabled]="saving"
+            class="bg-blue-600 text-white px-5 py-2.5 rounded-lg hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed">
+            @if (saving) {
+              Saving...
+            } @else if (editingUserId === null) {
+              Save User
+            } @else {
+              Update User
+            }
+          </button>
 
-      </table>
+        </div>
+
+      </form>
 
     </div>
 
-  </div>
+    <!-- User List -->
+    @if (users.length === 0) {
+      <div class="bg-white rounded-lg shadow p-6 text-center">
+        <p class="text-gray-500">No users found. Add your first user above.</p>
+      </div>
+    } @else {
+      <div class="bg-white rounded-lg shadow overflow-hidden">
+
+        <div class="p-5 border-b">
+          <h3 class="text-lg font-semibold text-gray-800">
+            User List
+          </h3>
+
+          <p class="text-sm text-gray-500 mt-1">
+            {{ users.length }} user(s) registered in the system
+          </p>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-gray-100">
+              <tr>
+                <th class="text-left p-4">ID</th>
+                <th class="text-left p-4">Username</th>
+                <th class="text-left p-4">Email</th>
+                <th class="text-left p-4">Employee ID</th>
+                <th class="text-left p-4">Role ID</th>
+                <th class="text-left p-4">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (user of users; track user.id) {
+                <tr class="border-t hover:bg-gray-50">
+                  <td class="p-4">{{ user.id }}</td>
+                  <td class="p-4">{{ user.username }}</td>
+                  <td class="p-4">{{ user.email }}</td>
+                  <td class="p-4">{{ user.employeeId || '—' }}</td>
+                  <td class="p-4">{{ user.roleId }}</td>
+                  <td class="p-4">
+                    <button
+                      type="button"
+                      (click)="editUser(user)"
+                      [disabled]="saving"
+                      class="text-blue-600 mr-4 disabled:opacity-50">
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      (click)="deleteUser(user.id)"
+                      [disabled]="saving"
+                      class="text-red-600 disabled:opacity-50">
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    }
+  }
 
 </div>

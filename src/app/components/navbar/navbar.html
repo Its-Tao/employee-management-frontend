@@ -1,7 +1,7 @@
-<nav class="bg-white shadow-md px-6 py-4 flex items-center justify-between">
+<nav class="bg-white shadow-md px-6 py-4 flex items-center justify-between sticky top-0 z-50">
 
   <!-- Application name -->
-  <div>
+  <div class="cursor-pointer" (click)="router.navigate(['/dashboard'])">
     <h1 class="text-xl font-bold text-blue-600">
       Employee Management
     </h1>
@@ -10,14 +10,23 @@
   <!-- Right side -->
   <div class="flex items-center gap-4">
 
-    <span class="text-gray-700">
-      Welcome
-    </span>
+    @if (authService.getToken()) {
+      <span class="text-gray-700 text-sm font-medium">
+        Welcome, {{ username }}
+      </span>
 
-    <button
-      class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
-      Logout
-    </button>
+      <button
+        (click)="onLogout()"
+        class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition text-sm font-medium">
+        Logout
+      </button>
+    } @else {
+      <a
+        routerLink="/login"
+        class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition text-sm font-medium">
+        Sign In
+      </a>
+    }
 
   </div>
 

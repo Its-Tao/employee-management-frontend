@@ -26,6 +26,11 @@ export class Employee implements OnInit {
 
   editingEmployeeId: number | null = null;
 
+  loading = false;
+  saving = false;
+  errorMessage: string | null = null;
+  successMessage: string | null = null;
+
   constructor(private employeeService: EmployeeService) {}
 
   ngOnInit(): void {
@@ -33,27 +38,62 @@ export class Employee implements OnInit {
   }
 
   loadEmployees(): void {
+    this.loading = true;
+    this.errorMessage = null;
     this.employeeService.getEmployees().subscribe({
       next: (data: EmployeeData[]) => {
         this.employees = data;
+        this.loading = false;
       },
-
       error: (error: any) => {
         console.error('Error loading employees:', error);
+        this.errorMessage =
+          'Failed to load employees. Please make sure the backend is running.';
+        this.loading = false;
       },
     });
   }
 
   addEmployee(): void {
-    this.employeeService.addEmployee(this.newEmployee).subscribe({
-      next: (employee: EmployeeData) => {
-        this.employees.push(employee);
-        this.resetForm();
-        console.log('Employee added successfully');
-      },
+    this.saveEmployee(false);
+  }
 
+  updateEmployee(): void {
+    if (this.editingEmployeeId === null) {
+      return;
+    }
+    this.saveEmployee(true);
+  }
+
+  private saveEmployee(isUpdate: boolean): void {
+    this.saving = true;
+    this.errorMessage = null;
+    this.successMessage = null;
+
+    const request$ = isUpdate
+      ? this.employeeService.updateEmployee(this.editingEmployeeId!, this.newEmployee)
+      : this.employeeService.addEmployee(this.newEmployee);
+
+    request$.subscribe({
+      next: (employee: EmployeeData) => {
+        if (isUpdate) {
+          const index = this.employees.findIndex((e) => e.id === employee.id);
+          if (index !== -1) {
+            this.employees[index] = employee;
+          }
+          this.successMessage = 'Employee updated successfully.';
+        } else {
+          this.employees.push(employee);
+          this.successMessage = 'Employee created successfully.';
+        }
+        this.resetForm();
+        this.saving = false;
+      },
       error: (error: any) => {
-        console.error('Error adding employee:', error);
+        console.error('Error saving employee:', error);
+        this.errorMessage =
+          error.error?.message || error.error?.error || 'Failed to save employee.';
+        this.saving = false;
       },
     });
   }
@@ -69,39 +109,29 @@ export class Employee implements OnInit {
       position: employee.position,
       salary: employee.salary,
     };
-  }
-
-  updateEmployee(): void {
-    if (this.editingEmployeeId === null) {
-      return;
-    }
-
-    this.employeeService.updateEmployee(this.editingEmployeeId, this.newEmployee).subscribe({
-      next: (updatedEmployee: EmployeeData) => {
-        const index = this.employees.findIndex((employee) => employee.id === updatedEmployee.id);
-        if (index !== -1) {
-          this.employees[index] = updatedEmployee;
-        }
-        this.resetForm();
-        console.log('Employee updated successfully');
-      },
-
-      error: (error: any) => {
-        console.error('Error updating employee:', error);
-      },
-    });
+    this.errorMessage = null;
+    this.successMessage = null;
   }
 
   deleteEmployee(id: number): void {
+    if (!confirm('Are you sure you want to delete this employee?')) {
+      return;
+    }
+
+    this.loading = true;
+    this.errorMessage = null;
+
     this.employeeService.deleteEmployee(id).subscribe({
       next: () => {
         this.employees = this.employees.filter((employee) => employee.id !== id);
-
-        console.log('Employee deleted successfully');
+        this.successMessage = 'Employee deleted successfully.';
+        this.loading = false;
       },
-
       error: (error: any) => {
         console.error('Error deleting employee:', error);
+        this.errorMessage =
+          error.error?.message || error.error?.error || 'Failed to delete employee.';
+        this.loading = false;
       },
     });
   }
@@ -117,5 +147,12 @@ export class Employee implements OnInit {
       salary: 0,
     };
     this.editingEmployeeId = null;
+    this.errorMessage = null;
+    this.successMessage = null;
+  }
+
+  clearMessages(): void {
+    this.errorMessage = null;
+    this.successMessage = null;
   }
 }

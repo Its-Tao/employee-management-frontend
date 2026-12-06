@@ -11,10 +11,8 @@ import { UserService, UserData } from '../../../services/user';
   styleUrl: './user.css',
 })
 export class User implements OnInit {
-  // Store all users retrieved from the backend
   users: UserData[] = [];
 
-  // Data for the Add/Edit form
   newUser: Omit<UserData, 'id'> = {
     username: '',
     password: '',
@@ -23,50 +21,82 @@ export class User implements OnInit {
     roleId: 0,
   };
 
-  // Stores the ID when we are editing a user
   editingUserId: number | null = null;
+
+  loading = false;
+  saving = false;
+  errorMessage: string | null = null;
+  successMessage: string | null = null;
 
   constructor(private userService: UserService) {}
 
-  // Runs when the User page is opened
   ngOnInit(): void {
     this.loadUsers();
   }
 
-  //  Load all users
   loadUsers(): void {
+    this.loading = true;
+    this.errorMessage = null;
     this.userService.getUsers().subscribe({
       next: (data: UserData[]) => {
         this.users = data;
+        this.loading = false;
       },
-
       error: (error: any) => {
         console.error('Error loading users:', error);
+        this.errorMessage =
+          'Failed to load users. Please make sure the backend is running.';
+        this.loading = false;
       },
     });
   }
 
-  // Add a new user
   addUser(): void {
-    this.userService.addUser(this.newUser).subscribe({
+    this.saveUser(false);
+  }
+
+  updateUser(): void {
+    if (this.editingUserId === null) {
+      return;
+    }
+    this.saveUser(true);
+  }
+
+  private saveUser(isUpdate: boolean): void {
+    this.saving = true;
+    this.errorMessage = null;
+    this.successMessage = null;
+
+    const request$ = isUpdate
+      ? this.userService.updateUser(this.editingUserId!, this.newUser)
+      : this.userService.addUser(this.newUser);
+
+    request$.subscribe({
       next: (user: UserData) => {
-        this.users.push(user);
-
+        if (isUpdate) {
+          const index = this.users.findIndex((u) => u.id === user.id);
+          if (index !== -1) {
+            this.users[index] = user;
+          }
+          this.successMessage = 'User updated successfully.';
+        } else {
+          this.users.push(user);
+          this.successMessage = 'User created successfully.';
+        }
         this.resetForm();
-
-        console.log('User added successfully');
+        this.saving = false;
       },
-
       error: (error: any) => {
-        console.error('Error adding user:', error);
+        console.error('Error saving user:', error);
+        this.errorMessage =
+          error.error?.message || error.error?.error || 'Failed to save user.';
+        this.saving = false;
       },
     });
   }
 
-  //  Put selected user information into the form
   editUser(user: UserData): void {
     this.editingUserId = user.id;
-
     this.newUser = {
       username: user.username,
       password: '',
@@ -74,49 +104,33 @@ export class User implements OnInit {
       employeeId: user.employeeId,
       roleId: user.roleId,
     };
+    this.errorMessage = null;
+    this.successMessage = null;
   }
 
-  //  Update an existing user
-  updateUser(): void {
-    if (this.editingUserId === null) {
+  deleteUser(id: number): void {
+    if (!confirm('Are you sure you want to delete this user?')) {
       return;
     }
 
-    this.userService.updateUser(this.editingUserId, this.newUser).subscribe({
-      next: (updatedUser: UserData) => {
-        const index = this.users.findIndex((user) => user.id === updatedUser.id);
+    this.loading = true;
+    this.errorMessage = null;
 
-        if (index !== -1) {
-          this.users[index] = updatedUser;
-        }
-
-        this.resetForm();
-
-        console.log('User updated successfully');
-      },
-
-      error: (error: any) => {
-        console.error('Error updating user:', error);
-      },
-    });
-  }
-
-  //  Delete a user
-  deleteUser(id: number): void {
     this.userService.deleteUser(id).subscribe({
       next: () => {
-        this.users = this.users.filter((user) => user.id !== id);
-
-        console.log('User deleted successfully');
+        this.users = this.users.filter((u) => u.id !== id);
+        this.successMessage = 'User deleted successfully.';
+        this.loading = false;
       },
-
       error: (error: any) => {
         console.error('Error deleting user:', error);
+        this.errorMessage =
+          error.error?.message || error.error?.error || 'Failed to delete user.';
+        this.loading = false;
       },
     });
   }
 
-  // Reset the form
   resetForm(): void {
     this.newUser = {
       username: '',
@@ -125,7 +139,8 @@ export class User implements OnInit {
       employeeId: null,
       roleId: 0,
     };
-
     this.editingUserId = null;
+    this.errorMessage = null;
+    this.successMessage = null;
   }
 }

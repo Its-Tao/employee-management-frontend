@@ -21,107 +21,120 @@ export class Salary implements OnInit {
 
   editingSalaryId: number | null = null;
 
+  loading = false;
+  saving = false;
+  errorMessage: string | null = null;
+  successMessage: string | null = null;
+
   constructor(private salaryService: SalaryService) {}
 
   ngOnInit(): void {
     this.loadSalaries();
   }
 
-  // GET - Load all salaries
   loadSalaries(): void {
+    this.loading = true;
+    this.errorMessage = null;
     this.salaryService.getSalaries().subscribe({
       next: (data: SalaryData[]) => {
         this.salaries = data;
+        this.loading = false;
       },
-
       error: (error: any) => {
         console.error('Error loading salaries:', error);
+        this.errorMessage =
+          'Failed to load salaries. Please make sure the backend is running.';
+        this.loading = false;
       },
     });
   }
 
-  // POST - Add salary
   addSalary(): void {
-    this.salaryService
-      .addSalary({
-        amount: this.newSalary.amount,
-        paymentDate: this.newSalary.paymentDate,
-        employeeId: this.newSalary.employeeId,
-      })
-      .subscribe({
-        next: (salary: SalaryData) => {
-          this.salaries.push(salary);
-
-          this.resetForm();
-
-          console.log('Salary added successfully');
-        },
-
-        error: (error: any) => {
-          console.error('Error adding salary:', error);
-        },
-      });
+    this.saveSalary(false);
   }
 
-  // EDIT
+  updateSalary(): void {
+    if (this.editingSalaryId === null) {
+      return;
+    }
+    this.saveSalary(true);
+  }
+
+  private saveSalary(isUpdate: boolean): void {
+    this.saving = true;
+    this.errorMessage = null;
+    this.successMessage = null;
+
+    const request$ = isUpdate
+      ? this.salaryService.updateSalary(this.editingSalaryId!, this.newSalary)
+      : this.salaryService.addSalary(this.newSalary);
+
+    request$.subscribe({
+      next: (salary: SalaryData) => {
+        if (isUpdate) {
+          const index = this.salaries.findIndex((s) => s.id === salary.id);
+          if (index !== -1) {
+            this.salaries[index] = salary;
+          }
+          this.successMessage = 'Salary record updated successfully.';
+        } else {
+          this.salaries.push(salary);
+          this.successMessage = 'Salary record created successfully.';
+        }
+        this.resetForm();
+        this.saving = false;
+      },
+      error: (error: any) => {
+        console.error('Error saving salary:', error);
+        this.errorMessage =
+          error.error?.message || error.error?.error || 'Failed to save salary record.';
+        this.saving = false;
+      },
+    });
+  }
+
   editSalary(salary: SalaryData): void {
     this.editingSalaryId = salary.id;
-
     this.newSalary = {
       amount: salary.amount,
       paymentDate: salary.paymentDate,
       employeeId: salary.employeeId,
     };
+    this.errorMessage = null;
+    this.successMessage = null;
   }
 
-  // UPDATE
-  updateSalary(): void {
-    if (this.editingSalaryId === null) {
+  deleteSalary(id: number): void {
+    if (!confirm('Are you sure you want to delete this salary record?')) {
       return;
     }
 
-    this.salaryService.updateSalary(this.editingSalaryId, this.newSalary).subscribe({
-      next: (updatedSalary: SalaryData) => {
-        const index = this.salaries.findIndex((salary) => salary.id === updatedSalary.id);
+    this.loading = true;
+    this.errorMessage = null;
 
-        if (index !== -1) {
-          this.salaries[index] = updatedSalary;
-        }
-
-        this.resetForm();
-
-        console.log('Salary updated successfully');
-      },
-
-      error: (error: any) => {
-        console.error('Error updating salary:', error);
-      },
-    });
-  }
-
-  // DELETE
-  deleteSalary(id: number): void {
     this.salaryService.deleteSalary(id).subscribe({
       next: () => {
-        this.salaries = this.salaries.filter((salary) => salary.id !== id);
-
-        console.log('Salary deleted successfully');
+        this.salaries = this.salaries.filter((s) => s.id !== id);
+        this.successMessage = 'Salary record deleted successfully.';
+        this.loading = false;
       },
-
       error: (error: any) => {
         console.error('Error deleting salary:', error);
+        this.errorMessage =
+          error.error?.message || error.error?.error || 'Failed to delete salary record.';
+        this.loading = false;
       },
     });
   }
 
-  // RESET FORM
   resetForm(): void {
     this.newSalary = {
       amount: 0,
       paymentDate: '',
       employeeId: 0,
     };
-
     this.editingSalaryId = null;
+    this.errorMessage = null;
+    this.successMessage = null;
   }
 }

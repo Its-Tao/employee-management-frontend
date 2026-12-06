@@ -37,6 +37,9 @@ export class AuthService {
     ).pipe(
       tap(response => {
         localStorage.setItem('token', response.token);
+        if (response.username) {
+          localStorage.setItem('username', response.username);
+        }
       })
     );
   }
@@ -47,5 +50,6 @@ export class AuthService {
 
   logout(): void {
     localStorage.removeItem('token');
+    localStorage.removeItem('username');
   }
 }

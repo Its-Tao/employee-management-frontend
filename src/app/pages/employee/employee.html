@@ -13,257 +13,243 @@
     </div>
   </div>
 
+  <!-- Error / Success messages -->
+  @if (errorMessage) {
+    <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded mb-6">
+      {{ errorMessage }}
+    </div>
+  }
+  @if (successMessage) {
+    <div class="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded mb-6">
+      {{ successMessage }}
+    </div>
+  }
 
-  <!-- Add / Edit Employee Form -->
-  <div class="bg-white rounded-lg shadow p-6 mb-6">
+  <!-- Loading state -->
+  @if (loading) {
+    <div class="text-center py-20 text-gray-500">
+      <p class="animate-pulse">Loading employees...</p>
+    </div>
+  } @else {
+    <!-- Add / Edit Employee Form -->
+    <div class="bg-white rounded-lg shadow p-6 mb-6">
 
-    <h3 class="text-lg font-semibold text-gray-800 mb-5">
-      @if (editingEmployeeId === null) {
-        Add Employee
-      } @else {
-        Edit Employee
-      }
-    </h3>
-
-    <form (ngSubmit)="editingEmployeeId === null ? addEmployee() : updateEmployee()">
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-
-        <!-- First Name -->
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">
-            First Name
-          </label>
-
-          <input
-            type="text"
-            name="firstName"
-            [(ngModel)]="newEmployee.firstName"
-            placeholder="Enter first name"
-            class="w-full border border-gray-300 rounded-lg px-4 py-2.5">
-        </div>
-
-
-        <!-- Last Name -->
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">
-            Last Name
-          </label>
-
-          <input
-            type="text"
-            name="lastName"
-            [(ngModel)]="newEmployee.lastName"
-            placeholder="Enter last name"
-            class="w-full border border-gray-300 rounded-lg px-4 py-2.5">
-        </div>
-
-
-        <!-- Email -->
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">
-            Email
-          </label>
-
-          <input
-            type="email"
-            name="email"
-            [(ngModel)]="newEmployee.email"
-            placeholder="Enter email"
-            class="w-full border border-gray-300 rounded-lg px-4 py-2.5">
-        </div>
-
-
-        <!-- Phone -->
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">
-            Phone
-          </label>
-
-          <input
-            type="text"
-            name="phone"
-            [(ngModel)]="newEmployee.phone"
-            placeholder="Enter phone number"
-            class="w-full border border-gray-300 rounded-lg px-4 py-2.5">
-        </div>
-
-
-        <!-- Department -->
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">
-            Department
-          </label>
-
-          <input
-            type="number"
-            name="departmentId"
-            [(ngModel)]="newEmployee.departmentId"
-            placeholder="Enter department ID"
-            class="w-full border border-gray-300 rounded-lg px-4 py-2.5">
-        </div>
-
-
-        <!-- Position -->
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">
-            Position
-          </label>
-
-          <input
-            type="text"
-            name="position"
-            [(ngModel)]="newEmployee.position"
-            placeholder="Enter position"
-            class="w-full border border-gray-300 rounded-lg px-4 py-2.5">
-        </div>
-
-
-        <!-- Salary -->
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">
-            Salary
-          </label>
-
-          <input
-            type="number"
-            name="salary"
-            [(ngModel)]="newEmployee.salary"
-            placeholder="Enter salary"
-            class="w-full border border-gray-300 rounded-lg px-4 py-2.5">
-        </div>
-
-      </div>
-
-
-      <!-- Buttons -->
-      <div class="flex justify-end gap-3 mt-6">
-
-        @if (editingEmployeeId !== null) {
-          <button
-            type="button"
-            (click)="resetForm()"
-            class="border border-gray-300 text-gray-700 px-5 py-2.5 rounded-lg hover:bg-gray-100 transition">
-            Cancel
-          </button>
+      <h3 class="text-lg font-semibold text-gray-800 mb-5">
+        @if (editingEmployeeId === null) {
+          Add Employee
+        } @else {
+          Edit Employee
         }
-
-        <button
-          type="submit"
-          class="bg-blue-600 text-white px-5 py-2.5 rounded-lg hover:bg-blue-700 transition">
-          @if (editingEmployeeId === null) {
-            Save Employee
-          } @else {
-            Update Employee
-          }
-        </button>
-
-      </div>
-
-    </form>
-
-  </div>
-
-
-  <!-- Employee List -->
-  <div class="bg-white rounded-lg shadow overflow-hidden">
-
-    <div class="p-5 border-b">
-      <h3 class="text-lg font-semibold text-gray-800">
-        Employee List
       </h3>
 
-      <p class="text-sm text-gray-500 mt-1">
-        Employees registered in the system
-      </p>
-    </div>
+      <form (ngSubmit)="editingEmployeeId === null ? addEmployee() : updateEmployee()">
 
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
 
-    <div class="overflow-x-auto">
+          <!-- First Name -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              First Name
+            </label>
 
-      <table class="w-full">
+            <input
+              type="text"
+              name="firstName"
+              [(ngModel)]="newEmployee.firstName"
+              placeholder="Enter first name"
+              class="w-full border border-gray-300 rounded-lg px-4 py-2.5"
+              required>
+          </div>
 
-        <thead class="bg-gray-100">
+          <!-- Last Name -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Last Name
+            </label>
 
-          <tr>
-            <th class="text-left p-4">ID</th>
-            <th class="text-left p-4">First Name</th>
-            <th class="text-left p-4">Last Name</th>
-            <th class="text-left p-4">Email</th>
-            <th class="text-left p-4">Phone</th>
-            <th class="text-left p-4">Department</th>
-            <th class="text-left p-4">Position</th>
-            <th class="text-left p-4">Salary</th>
-            <th class="text-left p-4">Actions</th>
-          </tr>
+            <input
+              type="text"
+              name="lastName"
+              [(ngModel)]="newEmployee.lastName"
+              placeholder="Enter last name"
+              class="w-full border border-gray-300 rounded-lg px-4 py-2.5"
+              required>
+          </div>
 
-        </thead>
+          <!-- Email -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Email
+            </label>
 
+            <input
+              type="email"
+              name="email"
+              [(ngModel)]="newEmployee.email"
+              placeholder="Enter email"
+              class="w-full border border-gray-300 rounded-lg px-4 py-2.5"
+              required>
+          </div>
 
-        <tbody>
+          <!-- Phone -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Phone
+            </label>
 
-          @for (employee of employees; track employee.id) {
+            <input
+              type="text"
+              name="phone"
+              [(ngModel)]="newEmployee.phone"
+              placeholder="Enter phone number"
+              class="w-full border border-gray-300 rounded-lg px-4 py-2.5">
+          </div>
 
-            <tr class="border-t hover:bg-gray-50">
+          <!-- Department -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Department ID
+            </label>
 
-              <td class="p-4">
-                {{ employee.id }}
-              </td>
+            <input
+              type="number"
+              name="departmentId"
+              [(ngModel)]="newEmployee.departmentId"
+              placeholder="Enter department ID"
+              class="w-full border border-gray-300 rounded-lg px-4 py-2.5">
+          </div>
 
-              <td class="p-4">
-                {{ employee.firstName }}
-              </td>
+          <!-- Position -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Position
+            </label>
 
-              <td class="p-4">
-                {{ employee.lastName }}
-              </td>
+            <input
+              type="text"
+              name="position"
+              [(ngModel)]="newEmployee.position"
+              placeholder="Enter position"
+              class="w-full border border-gray-300 rounded-lg px-4 py-2.5">
+          </div>
 
-              <td class="p-4">
-                {{ employee.email }}
-              </td>
+          <!-- Salary -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Salary
+            </label>
 
-              <td class="p-4">
-                {{ employee.phone }}
-              </td>
+            <input
+              type="number"
+              name="salary"
+              [(ngModel)]="newEmployee.salary"
+              placeholder="Enter salary"
+              class="w-full border border-gray-300 rounded-lg px-4 py-2.5">
+          </div>
 
-              <td class="p-4">
-                {{ employee.departmentName || employee.departmentId }}
-              </td>
+        </div>
 
-              <td class="p-4">
-                {{ employee.position }}
-              </td>
+        <!-- Buttons -->
+        <div class="flex justify-end gap-3 mt-6">
 
-              <td class="p-4">
-                {{ employee.salary | number }}
-              </td>
-
-              <td class="p-4">
-                <button
-  type="button"
-  (click)="editEmployee(employee)"
-  class="text-blue-600 mr-4">
-  Edit
-</button>
-
-               <button
-  type="button"
-  (click)="deleteEmployee(employee.id)"
-  class="text-red-600">
-  Delete
-</button>
-              </td>
-
-            </tr>
-
+          @if (editingEmployeeId !== null) {
+            <button
+              type="button"
+              (click)="resetForm()"
+              [disabled]="saving"
+              class="border border-gray-300 text-gray-700 px-5 py-2.5 rounded-lg hover:bg-gray-100 transition disabled:opacity-50 disabled:cursor-not-allowed">
+              Cancel
+            </button>
           }
 
-        </tbody>
+          <button
+            type="submit"
+            [disabled]="saving"
+            class="bg-blue-600 text-white px-5 py-2.5 rounded-lg hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed">
+            @if (saving) {
+              Saving...
+            } @else if (editingEmployeeId === null) {
+              Save Employee
+            } @else {
+              Update Employee
+            }
+          </button>
 
-      </table>
+        </div>
+
+      </form>
 
     </div>
 
-  </div>
+    <!-- Employee List -->
+    @if (employees.length === 0) {
+      <div class="bg-white rounded-lg shadow p-6 text-center">
+        <p class="text-gray-500">No employees found. Add your first employee above.</p>
+      </div>
+    } @else {
+      <div class="bg-white rounded-lg shadow overflow-hidden">
+
+        <div class="p-5 border-b">
+          <h3 class="text-lg font-semibold text-gray-800">
+            Employee List
+          </h3>
+
+          <p class="text-sm text-gray-500 mt-1">
+            {{ employees.length }} employee(s) registered in the system
+          </p>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-gray-100">
+              <tr>
+                <th class="text-left p-4">ID</th>
+                <th class="text-left p-4">First Name</th>
+                <th class="text-left p-4">Last Name</th>
+                <th class="text-left p-4">Email</th>
+                <th class="text-left p-4">Phone</th>
+                <th class="text-left p-4">Department</th>
+                <th class="text-left p-4">Position</th>
+                <th class="text-left p-4">Salary</th>
+                <th class="text-left p-4">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (employee of employees; track employee.id) {
+                <tr class="border-t hover:bg-gray-50">
+                  <td class="p-4">{{ employee.id }}</td>
+                  <td class="p-4">{{ employee.firstName }}</td>
+                  <td class="p-4">{{ employee.lastName }}</td>
+                  <td class="p-4">{{ employee.email }}</td>
+                  <td class="p-4">{{ employee.phone }}</td>
+                  <td class="p-4">{{ employee.departmentName || employee.departmentId || '—' }}</td>
+                  <td class="p-4">{{ employee.position || '—' }}</td>
+                  <td class="p-4">{{ employee.salary | number }}</td>
+                  <td class="p-4">
+                    <button
+                      type="button"
+                      (click)="editEmployee(employee)"
+                      [disabled]="saving"
+                      class="text-blue-600 mr-4 disabled:opacity-50">
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      (click)="deleteEmployee(employee.id)"
+                      [disabled]="saving"
+                      class="text-red-600 disabled:opacity-50">
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    }
+  }
 
 </div>

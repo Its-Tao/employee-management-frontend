@@ -20,103 +20,118 @@ export class Department implements OnInit {
 
   editingDepartmentId: number | null = null;
 
+  loading = false;
+  saving = false;
+  errorMessage: string | null = null;
+  successMessage: string | null = null;
+
   constructor(private departmentService: DepartmentService) {}
 
   ngOnInit(): void {
     this.loadDepartments();
   }
 
-  // GET
   loadDepartments(): void {
+    this.loading = true;
+    this.errorMessage = null;
     this.departmentService.getDepartments().subscribe({
       next: (data: DepartmentData[]) => {
         this.departments = data;
+        this.loading = false;
       },
-
       error: (error: any) => {
         console.error('Error loading departments:', error);
+        this.errorMessage =
+          'Failed to load departments. Please make sure the backend is running.';
+        this.loading = false;
       },
     });
   }
 
-  // ADD
   addDepartment(): void {
-    this.departmentService.addDepartment(this.newDepartment).subscribe({
-      next: (department: DepartmentData) => {
-        this.departments.push(department);
-
-        this.resetForm();
-
-        console.log('Department added successfully');
-      },
-
-      error: (error: any) => {
-        console.error('Error adding department:', error);
-      },
-    });
+    this.saveDepartment(false);
   }
 
-  // EDIT
-  editDepartment(department: DepartmentData): void {
-    this.editingDepartmentId = department.id;
-
-    this.newDepartment = {
-      name: department.name,
-      description: department.description,
-    };
-  }
-
-  // UPDATE
   updateDepartment(): void {
     if (this.editingDepartmentId === null) {
       return;
     }
-
-    this.departmentService
-      .updateDepartment(this.editingDepartmentId, this.newDepartment)
-      .subscribe({
-        next: (updatedDepartment: DepartmentData) => {
-          const index = this.departments.findIndex(
-            (department) => department.id === updatedDepartment.id,
-          );
-
-          if (index !== -1) {
-            this.departments[index] = updatedDepartment;
-          }
-
-          this.resetForm();
-
-          console.log('Department updated successfully');
-        },
-
-        error: (error: any) => {
-          console.error('Error updating department:', error);
-        },
-      });
+    this.saveDepartment(true);
   }
 
-  // DELETE
-  deleteDepartment(id: number): void {
-    this.departmentService.deleteDepartment(id).subscribe({
-      next: () => {
-        this.departments = this.departments.filter((department) => department.id !== id);
+  private saveDepartment(isUpdate: boolean): void {
+    this.saving = true;
+    this.errorMessage = null;
+    this.successMessage = null;
 
-        console.log('Department deleted successfully');
+    const request$ = isUpdate
+      ? this.departmentService.updateDepartment(this.editingDepartmentId!, this.newDepartment)
+      : this.departmentService.addDepartment(this.newDepartment);
+
+    request$.subscribe({
+      next: (department: DepartmentData) => {
+        if (isUpdate) {
+          const index = this.departments.findIndex((d) => d.id === department.id);
+          if (index !== -1) {
+            this.departments[index] = department;
+          }
+          this.successMessage = 'Department updated successfully.';
+        } else {
+          this.departments.push(department);
+          this.successMessage = 'Department created successfully.';
+        }
+        this.resetForm();
+        this.saving = false;
       },
-
       error: (error: any) => {
-        console.error('Error deleting department:', error);
+        console.error('Error saving department:', error);
+        this.errorMessage =
+          error.error?.message || error.error?.error || 'Failed to save department.';
+        this.saving = false;
       },
     });
   }
 
-  // RESET FORM
+  editDepartment(department: DepartmentData): void {
+    this.editingDepartmentId = department.id;
+    this.newDepartment = {
+      name: department.name,
+      description: department.description,
+    };
+    this.errorMessage = null;
+    this.successMessage = null;
+  }
+
+  deleteDepartment(id: number): void {
+    if (!confirm('Are you sure you want to delete this department?')) {
+      return;
+    }
+
+    this.loading = true;
+    this.errorMessage = null;
+
+    this.departmentService.deleteDepartment(id).subscribe({
+      next: () => {
+        this.departments = this.departments.filter((d) => d.id !== id);
+        this.successMessage = 'Department deleted successfully.';
+        this.loading = false;
+      },
+      error: (error: any) => {
+        console.error('Error deleting department:', error);
+        this.errorMessage =
+          error.error?.message || error.error?.error || 'Failed to delete department.';
+        this.loading = false;
+      },
+    });
+  }
+
   resetForm(): void {
     this.newDepartment = {
       name: '',
       description: '',
     };
-
     this.editingDepartmentId = null;
+    this.errorMessage = null;
+    this.successMessage = null;
   }
 }
