@@ -3,13 +3,8 @@
   <!-- Page Header -->
   <div class="flex justify-between items-center mb-6">
     <div>
-      <h2 class="text-2xl font-bold text-gray-800">
-        Departments
-      </h2>
-
-      <p class="text-gray-500 mt-1">
-        Manage your departments
-      </p>
+      <h2 class="text-2xl font-bold text-gray-800">Departments</h2>
+      <p class="text-gray-500 mt-1">Manage your departments</p>
     </div>
   </div>
 
@@ -28,106 +23,63 @@
   <!-- Loading state -->
   @if (loading) {
     <div class="text-center py-20 text-gray-500">
-      <p class="animate-pulse">Loading departments...</p>
+      <div class="flex justify-center">
+        <div class="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
+      </div>
+      <p class="mt-2 animate-pulse">Loading departments…</p>
     </div>
   } @else {
     <!-- Add / Edit Department Form (Admin & HR only) -->
     @if (canManageDepartments) {
-    <div class="bg-white rounded-lg shadow p-6 mb-6">
+      <div class="bg-white rounded-lg shadow p-6 mb-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-5">
+          @if (editingDepartmentId === null) { Add Department } @else { Edit Department }
+        </h3>
 
-      <h3 class="text-lg font-semibold text-gray-800 mb-5">
-        @if (editingDepartmentId === null) {
-          Add Department
-        } @else {
-          Edit Department
-        }
-      </h3>
+        <form
+          (ngSubmit)="editingDepartmentId === null ? addDepartment() : updateDepartment()">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
 
-      <form
-        (ngSubmit)="editingDepartmentId === null ? addDepartment() : updateDepartment()">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Department Name</label>
+              <input type="text" name="name" [(ngModel)]="newDepartment.name"
+                placeholder="Enter department name" class="w-full border border-gray-300 rounded-lg px-4 py-2.5" required />
+            </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+              <input type="text" name="description" [(ngModel)]="newDepartment.description"
+                placeholder="Enter department description" class="w-full border border-gray-300 rounded-lg px-4 py-2.5" />
+            </div>
 
-          <!-- Department Name -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">
-              Department Name
-            </label>
-
-            <input
-              type="text"
-              name="name"
-              [(ngModel)]="newDepartment.name"
-              placeholder="Enter department name"
-              class="w-full border border-gray-300 rounded-lg px-4 py-2.5"
-              required>
           </div>
 
-          <!-- Description -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">
-              Description
-            </label>
-
-            <input
-              type="text"
-              name="description"
-              [(ngModel)]="newDepartment.description"
-              placeholder="Enter department description"
-              class="w-full border border-gray-300 rounded-lg px-4 py-2.5">
-          </div>
-
-        </div>
-
-        <!-- Buttons -->
-        <div class="flex justify-end gap-3 mt-6">
-
-          @if (editingDepartmentId !== null) {
-            <button
-              type="button"
-              (click)="resetForm()"
-              [disabled]="saving"
-              class="border border-gray-300 text-gray-700 px-5 py-2.5 rounded-lg hover:bg-gray-100 transition disabled:opacity-50 disabled:cursor-not-allowed">
-              Cancel
-            </button>
-          }
-
-          <button
-            type="submit"
-            [disabled]="saving"
-            class="bg-blue-600 text-white px-5 py-2.5 rounded-lg hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed">
-            @if (saving) {
-              Saving...
-            } @else if (editingDepartmentId === null) {
-              Save Department
-            } @else {
-              Update Department
+          <div class="flex justify-end gap-3 mt-6">
+            @if (editingDepartmentId !== null) {
+              <button type="button" (click)="resetForm()" [disabled]="saving"
+                class="border border-gray-300 text-gray-700 px-5 py-2.5 rounded-lg hover:bg-gray-100 transition disabled:opacity-50">
+                Cancel
+              </button>
             }
-          </button>
+            <button type="submit" [disabled]="saving"
+              class="bg-blue-600 text-white px-5 py-2.5 rounded-lg hover:bg-blue-700 transition disabled:opacity-50">
+              @if (saving) { Saving… } @else if (editingDepartmentId === null) { Save Department } @else { Update Department }
+            </button>
+          </div>
+        </form>
+      </div>
+    }
 
-        </div>
-
-      </form>
-
-    </div>
-  }
-
-  <!-- Department List -->
+    <!-- Department List -->
     @if (departments.length === 0) {
       <div class="bg-white rounded-lg shadow p-6 text-center">
         <p class="text-gray-500">No departments found. Add your first department above.</p>
       </div>
     } @else {
       <div class="bg-white rounded-lg shadow overflow-hidden">
-
         <div class="p-5 border-b">
-          <h3 class="text-lg font-semibold text-gray-800">
-            Department List
-          </h3>
-
-          <p class="text-sm text-gray-500 mt-1">
-            {{ departments.length }} department(s) registered in the system
-          </p>
+          <h3 class="text-lg font-semibold text-gray-800">Department List</h3>
+          <p class="text-sm text-gray-500 mt-1">{{ departments.length }} department(s) registered in the system</p>
         </div>
 
         <div class="overflow-x-auto">
@@ -140,7 +92,6 @@
                 <th class="text-left p-4">Actions</th>
               </tr>
             </thead>
-
             <tbody>
               @for (department of departments; track department.id) {
                 <tr class="border-t hover:bg-gray-50">
@@ -149,22 +100,12 @@
                   <td class="p-4">{{ department.description || '—' }}</td>
                   <td class="p-4">
                     @if (canManageDepartments) {
-                      <button
-                        type="button"
-                        (click)="editDepartment(department)"
-                        [disabled]="saving"
-                        class="text-blue-600 mr-4 disabled:opacity-50">
-                        Edit
-                      </button>
+                      <button type="button" (click)="editDepartment(department)" [disabled]="saving"
+                        class="text-blue-600 mr-4 disabled:opacity-50">Edit</button>
                     }
                     @if (isAdmin) {
-                      <button
-                        type="button"
-                        (click)="deleteDepartment(department.id)"
-                        [disabled]="saving"
-                        class="text-red-600 disabled:opacity-50">
-                        Delete
-                      </button>
+                      <button type="button" (click)="deleteDepartment(department.id)" [disabled]="saving"
+                        class="text-red-600 disabled:opacity-50">Delete</button>
                     }
                   </td>
                 </tr>
@@ -172,7 +113,6 @@
             </tbody>
           </table>
         </div>
-
       </div>
     }
   }
