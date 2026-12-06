@@ -1,6 +1,7 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { API_BASE_URL } from '../core/api-config';
 
 export interface SalaryData {
   id: number;
@@ -13,9 +14,14 @@ export interface SalaryData {
   providedIn: 'root',
 })
 export class SalaryService {
-  private apiUrl = 'http://localhost:8080/salaries';
+  private apiUrl: string;
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    @Inject(API_BASE_URL) apiBaseUrl: string
+  ) {
+    this.apiUrl = `${apiBaseUrl}/salaries`;
+  }
 
   // GET - Get all salaries
   getSalaries(): Observable<SalaryData[]> {
@@ -23,11 +29,8 @@ export class SalaryService {
   }
 
   // POST - Add salary for an employee
-  addSalary(
-    employeeId: number,
-    salary: Omit<SalaryData, 'id' | 'employeeId'>,
-  ): Observable<SalaryData> {
-    return this.http.post<SalaryData>(`${this.apiUrl}/${employeeId}`, salary);
+  addSalary(salary: Omit<SalaryData, 'id'>): Observable<SalaryData> {
+    return this.http.post<SalaryData>(this.apiUrl, salary);
   }
 
   // PUT - Update salary

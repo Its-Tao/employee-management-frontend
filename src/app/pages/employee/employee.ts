@@ -14,12 +14,12 @@ import { EmployeeService, EmployeeData } from '../../services/employee';
 export class Employee implements OnInit {
   employees: EmployeeData[] = [];
 
-  newEmployee: Omit<EmployeeData, 'id'> = {
+  newEmployee: Omit<EmployeeData, 'id' | 'departmentName'> = {
     firstName: '',
     lastName: '',
     email: '',
     phone: '',
-    department: '',
+    departmentId: 0,
     position: '',
     salary: 0,
   };
@@ -52,7 +52,7 @@ export class Employee implements OnInit {
           lastName: '',
           email: '',
           phone: '',
-          department: '',
+          departmentId: 0,
           position: '',
           salary: 0,
         };
@@ -72,7 +72,7 @@ export class Employee implements OnInit {
       lastName: employee.lastName,
       email: employee.email,
       phone: employee.phone,
-      department: employee.department,
+      departmentId: employee.departmentId,
       position: employee.position,
       salary: employee.salary,
     };

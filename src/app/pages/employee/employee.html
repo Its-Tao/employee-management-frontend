@@ -92,10 +92,10 @@
           </label>
 
           <input
-            type="text"
-            name="department"
-            [(ngModel)]="newEmployee.department"
-            placeholder="Enter department"
+            type="number"
+            name="departmentId"
+            [(ngModel)]="newEmployee.departmentId"
+            placeholder="Enter department ID"
             class="w-full border border-gray-300 rounded-lg px-4 py-2.5">
         </div>
 
@@ -210,7 +210,7 @@
               </td>
 
               <td class="p-4">
-                {{ employee.department }}
+                {{ employee.departmentName || employee.departmentId }}
               </td>
 
               <td class="p-4">

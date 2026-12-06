@@ -1,59 +1,153 @@
-# EmployeeManagementFronted
+# Employee Management Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.11.
+Angular 21 frontend for the Employee Management System. Consumes the Spring Boot 3.3.5 backend REST API (JWT authentication, role-based authorization, full CRUD for employees, departments, roles, users, and salaries).
 
-## Development server
+All HTTP requests are routed through a single configurable backend base URL, so the whole application talks to one backend.
 
-To start a local development server, run:
+## Tech Stack
 
+| Layer | Technology |
+|-------|------------|
+| Framework | Angular 21 (standalone components) |
+| Language | TypeScript |
+| Styling | Tailwind CSS 4 |
+| HTTP client | Angular HttpClient with interceptors |
+| Build tool | npm / Angular CLI |
+| Forms | Angular Reactive/Template-driven FormsModule |
+
+## Project Structure
+
+```
+src/
+├── app/
+│   ├── app.config.ts            # Application providers + API_BASE_URL
+│   ├── app.routes.ts            # Route definitions
+│   ├── core/
+│   │   └── api-config.ts        # API_BASE_URL injection token (single source of truth)
+│   ├── auth/
+│   │   ├── auth.service.ts      # Login / token storage
+│   │   ├── auth.interceptor.ts  # Attaches Bearer token to backend requests
+│   │   └── login/               # Login page
+│   ├── components/              # footer, loading, navbar, sidebar
+│   ├── pages/
+│   │   ├── dashboard/
+│   │   ├── employee/
+│   │   ├── department/
+│   │   ├── role/
+│   │   ├── salaries/salary/
+│   │   └── users/user/
+│   └── services/
+│       ├── employee.ts
+│       ├── department.ts
+│       ├── role.ts
+│       ├── user.ts
+│       └── salary.ts
+├── main.ts
+├── index.html
+└── styles.css
+```
+
+## Setup & Run
+
+### Prerequisites
+- Node.js 18+
+- npm (comes with Node)
+- Backend running at `http://localhost:8080` (see backend README)
+
+### Install dependencies
 ```bash
+npm install
+```
+
+### Start the development server
+```bash
+npm start
+# or
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+The app will be available at **http://localhost:4200**.
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
+### Build for production
 ```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
+npm run build
+# or
 ng build
 ```
+Output is generated in `dist/employee-management-fronted`.
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## Backend Integration
 
-## Running unit tests
+### Single backend base URL
+All frontend services build their URLs from one injection token, `API_BASE_URL`, provided in `src/app/app.config.ts`:
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
+```ts
+{ provide: API_BASE_URL, useValue: 'http://localhost:8080' },
 ```
 
-## Running end-to-end tests
+To point the frontend at a different backend (e.g. production), change that one value — no service edits required.
 
-For end-to-end (e2e) testing, run:
+### Authentication
+1. Call `POST /auth/login` with `{ username, password }`.
+2. The backend returns an `AuthResponseDTO` (`{ token, tokenType, username, expiresIn }`).
+3. The frontend stores the JWT in `localStorage` under the key `token`.
+4. The `auth.interceptor` attaches `Authorization: Bearer <token>` to every request whose URL starts with `API_BASE_URL`.
+5. On logout, the token is removed from `localStorage`.
 
+### Endpoint mapping (frontend service → backend)
+
+| Service | Method | Backend endpoint | Access |
+|---------|--------|------------------|--------|
+| AuthService | POST | `/auth/login` | Public |
+| EmployeeService | GET | `/employees` | Authenticated |
+| EmployeeService | GET | `/employees/{id}` | Authenticated |
+| EmployeeService | POST | `/employees` | ADMIN / HR |
+| EmployeeService | PUT | `/employees/{id}` | ADMIN / HR |
+| EmployeeService | DELETE | `/employees/{id}` | ADMIN |
+| DepartmentService | GET | `/departments` | Authenticated |
+| DepartmentService | GET | `/departments/{id}` | Authenticated |
+| DepartmentService | POST | `/departments` | ADMIN / HR |
+| DepartmentService | PUT | `/departments/{id}` | ADMIN / HR |
+| DepartmentService | DELETE | `/departments/{id}` | ADMIN |
+| RoleService | GET | `/roles` | Authenticated |
+| RoleService | GET | `/roles/{id}` | Authenticated |
+| RoleService | POST | `/roles` | ADMIN |
+| RoleService | PUT | `/roles/{id}` | ADMIN |
+| RoleService | DELETE | `/roles/{id}` | ADMIN |
+| UserService | GET | `/users` | Authenticated |
+| UserService | GET | `/users/{id}` | Authenticated |
+| UserService | POST | `/users` | ADMIN |
+| UserService | PUT | `/users/{id}` | ADMIN |
+| UserService | DELETE | `/users/{id}` | ADMIN |
+| SalaryService | GET | `/salaries` | Authenticated |
+| SalaryService | GET | `/salaries/{id}` | Authenticated |
+| SalaryService | POST | `/salaries` | ADMIN / HR |
+| SalaryService | PUT | `/salaries/{id}` | ADMIN / HR |
+| SalaryService | DELETE | `/salaries/{id}` | ADMIN |
+
+### DTO notes (aligned with backend)
+- **Employee**: uses `departmentId: number` (not a department name string). The response may include `departmentName` for display.
+- **Salary**: `POST /salaries` expects `{ amount, paymentDate, employeeId }` in the body; `paymentDate` is ISO `yyyy-MM-dd`, `amount` is a decimal.
+- **User**: `password` is write-only; never returned in responses.
+
+## Default Seed Data (backend)
+The backend seeds on startup:
+- Roles: `ADMIN`, `HR`, `EMPLOYEE`
+- Default admin: username `admin`, password `admin123` (change in production)
+
+## Error Handling
+- `401` — token missing/expired → redirect to login.
+- `403` — insufficient role → show "insufficient permissions".
+- `404` — resource not found.
+- `400` — validation error.
+- `500` — internal server error.
+
+## CORS
+The backend enables CORS for frontend integration. If your frontend runs on a different port/domain, ensure that origin is in `setAllowedOriginPatterns` in the backend `SecurityConfig.java` (default allows all origins `*` with credentials).
+
+## Scripts
 ```bash
-ng e2e
+npm start        # ng serve (dev server on :4200)
+npm run build    # ng build (production bundle to dist/)
+npm test         # ng test
 ```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.

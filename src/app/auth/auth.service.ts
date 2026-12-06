@@ -1,11 +1,19 @@
 
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
+import { API_BASE_URL } from '../core/api-config';
 
 export interface LoginRequest {
   username: string;
   password: string;
+}
+
+export interface AuthResponseDTO {
+  token: string;
+  tokenType: string;
+  username: string;
+  expiresIn: number;
 }
 
 @Injectable({
@@ -13,18 +21,22 @@ export interface LoginRequest {
 })
 export class AuthService {
 
-  private apiUrl = 'http://localhost:8080/auth';
+  private apiUrl: string;
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    @Inject(API_BASE_URL) apiBaseUrl: string
+  ) {
+    this.apiUrl = `${apiBaseUrl}/auth`;
+  }
 
-  login(credentials: LoginRequest): Observable<string> {
-    return this.http.post(
+  login(credentials: LoginRequest): Observable<AuthResponseDTO> {
+    return this.http.post<AuthResponseDTO>(
       `${this.apiUrl}/login`,
-      credentials,
-      { responseType: 'text' }
+      credentials
     ).pipe(
-      tap(token => {
-        localStorage.setItem('token', token);
+      tap(response => {
+        localStorage.setItem('token', response.token);
       })
     );
   }

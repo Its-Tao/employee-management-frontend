@@ -32,9 +32,9 @@ export class Login {
 
     this.authService.login(this.credentials).subscribe({
 
-      next: (token) => {
+      next: (response) => {
         this.isLoading = false;
-        console.log('Login successful:', token);
+        console.log('Login successful:', response);
         this.router.navigate(['/dashboard']);
       },
 

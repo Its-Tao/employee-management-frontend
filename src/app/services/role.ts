@@ -1,6 +1,7 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { API_BASE_URL } from '../core/api-config';
 
 export interface RoleData {
   id: number;
@@ -12,9 +13,14 @@ export interface RoleData {
   providedIn: 'root',
 })
 export class RoleService {
-  private apiUrl = 'http://localhost:8080/roles';
+  private apiUrl: string;
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    @Inject(API_BASE_URL) apiBaseUrl: string
+  ) {
+    this.apiUrl = `${apiBaseUrl}/roles`;
+  }
 
   // Get all roles
   getRoles(): Observable<RoleData[]> {

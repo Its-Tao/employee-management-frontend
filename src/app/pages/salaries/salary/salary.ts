@@ -43,9 +43,10 @@ export class Salary implements OnInit {
   // POST - Add salary
   addSalary(): void {
     this.salaryService
-      .addSalary(this.newSalary.employeeId, {
+      .addSalary({
         amount: this.newSalary.amount,
         paymentDate: this.newSalary.paymentDate,
+        employeeId: this.newSalary.employeeId,
       })
       .subscribe({
         next: (salary: SalaryData) => {
