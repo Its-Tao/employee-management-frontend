@@ -66,7 +66,7 @@ export class Login {
             this.errorMessage = 'Invalid username or password.';
             this.errorDetails =
               backendMessage ||
-              'The admin user may not be seeded yet. Restart the backend so DataLoader creates admin/admin123.';
+              'Invalid credentials. Roles are seeded on startup, but no default admin user is created—make sure an admin user exists in the database.';
             break;
 
           case 403:

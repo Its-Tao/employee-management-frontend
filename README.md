@@ -131,9 +131,10 @@ To point the frontend at a different backend (e.g. production), change that one 
 - **User**: `password` is write-only; never returned in responses.
 
 ## Default Seed Data (backend)
-The backend seeds on startup:
+The backend seeds only system reference roles on startup:
 - Roles: `ADMIN`, `HR`, `EMPLOYEE`
-- Default admin: username `admin`, password `admin123` (change in production)
+
+No default admin user or employee is hardcoded anymore. All business data (employees, salaries, departments, users) must be created through the REST API so the admin sees only real data they have added. Make sure at least one `ADMIN` user exists in the database before logging in.
 
 ## Error Handling
 - `401` — token missing/expired → redirect to login.
