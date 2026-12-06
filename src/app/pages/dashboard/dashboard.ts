@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
 import { forkJoin } from 'rxjs';
 
 import { EmployeeService, EmployeeData } from '../../services/employee';
@@ -9,7 +10,7 @@ import { SalaryService, SalaryData } from '../../services/salary';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [],
+  imports: [CurrencyPipe],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
@@ -36,6 +37,13 @@ export class Dashboard implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.loadData();
+  }
+
+  loadData(): void {
+    this.loading = true;
+    this.error = '';
+
     forkJoin({
       employees: this.employeeService.getEmployees(),
       departments: this.departmentService.getDepartments(),
@@ -62,9 +70,13 @@ export class Dashboard implements OnInit {
       },
       error: (err) => {
         console.error('Error loading dashboard data:', err);
-        this.error = 'Failed to load dashboard data from the backend.';
+        this.error = 'Failed to load dashboard data from the backend. Make sure the server is running.';
         this.loading = false;
       },
     });
+  }
+
+  reload(): void {
+    this.loadData();
   }
 }

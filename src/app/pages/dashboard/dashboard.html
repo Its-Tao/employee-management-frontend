@@ -13,15 +13,20 @@
 
   <!-- Error message -->
   @if (error) {
-    <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded mb-6">
-      {{ error }}
+    <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded mb-6 flex justify-between items-center">
+      <span>{{ error }}</span>
+      <button
+        (click)="reload()"
+        class="text-red-700 hover:text-red-900 underline text-sm font-medium">
+        Reload
+      </button>
     </div>
   }
 
   <!-- Loading state -->
-  @if (loading) {
+  @if (loading && !error) {
     <div class="text-center py-20 text-gray-500">
-      Loading dashboard data from backend...
+      <p class="animate-pulse">Loading dashboard data from backend...</p>
     </div>
   }
 
@@ -66,8 +71,8 @@
         <p class="text-sm text-gray-500">
           Total Payroll
         </p>
-        <h2 class="text-3xl font-bold text-gray-800 mt-2">
-          {{ totalPayroll }}
+        <h2 class="text-3xl font-bold text-green-600 mt-2">
+          {{ totalPayroll | currency:'USD' }}
         </h2>
         <p class="text-sm text-gray-500 mt-3">
           {{ totalSalaries }} salary records
@@ -132,7 +137,7 @@
               Average Salary
             </span>
             <span class="font-semibold text-gray-800">
-              {{ averageSalary }}
+              {{ averageSalary | currency:'USD' }}
             </span>
           </div>
 
@@ -141,7 +146,7 @@
               Highest Salary
             </span>
             <span class="font-semibold text-gray-800">
-              {{ highestSalary }}
+              {{ highestSalary | currency:'USD' }}
             </span>
           </div>
 
@@ -150,7 +155,7 @@
               Lowest Salary
             </span>
             <span class="font-semibold text-gray-800">
-              {{ lowestSalary }}
+              {{ lowestSalary | currency:'USD' }}
             </span>
           </div>
 
