@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { EmployeeService, EmployeeData } from '../../services/employee';
@@ -8,7 +8,7 @@ import { AuthService } from '../../auth/auth.service';
 @Component({
   selector: 'app-employee',
   standalone: true,
-  imports: [DecimalPipe, FormsModule],
+  imports: [CurrencyPipe, FormsModule],
   templateUrl: './employee.html',
   styleUrl: './employee.css',
 })

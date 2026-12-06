@@ -1,4 +1,5 @@
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { SalaryService, SalaryData } from '../../../services/salary';
@@ -7,7 +8,7 @@ import { AuthService } from '../../../auth/auth.service';
 @Component({
   selector: 'app-salary',
   standalone: true,
-  imports: [FormsModule],
+  imports: [CurrencyPipe, FormsModule],
   templateUrl: './salary.html',
   styleUrl: './salary.css',
 })

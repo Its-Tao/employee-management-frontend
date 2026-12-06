@@ -136,7 +136,7 @@
                   <td class="p-4">{{ employee.phone }}</td>
                   <td class="p-4">{{ employee.departmentName || employee.departmentId || '—' }}</td>
                   <td class="p-4">{{ employee.position || '—' }}</td>
-                  <td class="p-4">{{ employee.salary | number }}</td>
+                  <td class="p-4">{{ employee.salary | currency:'TZS':'TSH ':'1.0-2' }}</td>
                   <td class="p-4">
                     @if (canManageEmployees) {
                       <button type="button" (click)="editEmployee(employee)" [disabled]="saving"

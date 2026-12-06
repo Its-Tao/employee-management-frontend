@@ -51,7 +51,7 @@
       <!-- Total Payroll -->
       <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
         <p class="text-sm text-gray-500">Total Payroll</p>
-        <h2 class="text-3xl font-bold text-green-600 mt-2">{{ totalPayroll | currency:'USD' }}</h2>
+        <h2 class="text-3xl font-bold text-green-600 mt-2">{{ totalPayroll | currency:'TZS':'TSH ':'1.0-2' }}</h2>
         <p class="text-sm text-gray-500 mt-3">{{ totalSalaries }} salary records</p>
       </div>
 
@@ -90,15 +90,15 @@
         <div class="p-6">
           <div class="flex justify-between mb-4">
             <span class="text-gray-500">Average Salary</span>
-            <span class="font-semibold text-gray-800">{{ averageSalary | currency:'USD' }}</span>
+            <span class="font-semibold text-gray-800">{{ averageSalary | currency:'TZS':'TSH ':'1.0-2' }}</span>
           </div>
           <div class="flex justify-between mb-4">
             <span class="text-gray-500">Highest Salary</span>
-            <span class="font-semibold text-gray-800">{{ highestSalary | currency:'USD' }}</span>
+            <span class="font-semibold text-gray-800">{{ highestSalary | currency:'TZS':'TSH ':'1.0-2' }}</span>
           </div>
           <div class="flex justify-between">
             <span class="text-gray-500">Lowest Salary</span>
-            <span class="font-semibold text-gray-800">{{ lowestSalary | currency:'USD' }}</span>
+            <span class="font-semibold text-gray-800">{{ lowestSalary | currency:'TZS':'TSH ':'1.0-2' }}</span>
           </div>
           @if (totalSalaries === 0) {
             <p class="text-sm text-gray-400 mt-4">No salary records yet. Add salaries from the Salaries page.</p>
