@@ -113,6 +113,18 @@ button:disabled {
   font-size: 14px;
 }
 
+.error-details {
+  color: #475569;
+  background: #f1f5f9;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+  font-size: 12px;
+  font-family: monospace;
+  white-space: pre-wrap;
+  border-left: 3px solid #94a3b8;
+}
+
 .login-footer {
   text-align: center;
   color: #94a3b8;

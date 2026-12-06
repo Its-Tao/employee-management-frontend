@@ -18,6 +18,7 @@ export class Login {
   };
 
   errorMessage: string = '';
+  errorDetails: string = '';
   isLoading: boolean = false;
 
   constructor(
@@ -28,6 +29,7 @@ export class Login {
   onLogin(): void {
 
     this.errorMessage = '';
+    this.errorDetails = '';
     this.isLoading = true;
 
     this.authService.login(this.credentials).subscribe({
@@ -42,10 +44,53 @@ export class Login {
         this.isLoading = false;
         console.error('Login error:', error);
 
-        this.errorMessage =
-          error.status === 401
-            ? 'Invalid username or password.'
-            : 'Login failed. Check your backend connection.';
+        // Network error: backend not reachable at all
+        if (!error.status || error.status === 0) {
+          this.errorMessage =
+            'Cannot connect to the backend.';
+          this.errorDetails =
+            'Make sure the Spring Boot server is running on http://localhost:8080 and MySQL is started.';
+          return;
+        }
+
+        // Try to read the backend's error message from the response body
+        const backendMessage = error.error?.message || error.error?.error || '';
+
+        switch (error.status) {
+          case 400:
+            this.errorMessage = 'Invalid login request.';
+            this.errorDetails = backendMessage || 'Check that username and password are provided.';
+            break;
+
+          case 401:
+            this.errorMessage = 'Invalid username or password.';
+            this.errorDetails =
+              backendMessage ||
+              'The admin user may not be seeded yet. Restart the backend so DataLoader creates admin/admin123.';
+            break;
+
+          case 403:
+            this.errorMessage = 'Access forbidden.';
+            this.errorDetails = backendMessage || 'Your account does not have permission to log in.';
+            break;
+
+          case 404:
+            this.errorMessage = 'Login endpoint not found.';
+            this.errorDetails = 'The backend may be running an older version. Check the server URL.';
+            break;
+
+          case 500:
+            this.errorMessage = 'Server error (500).';
+            this.errorDetails =
+              backendMessage ||
+              'Check the backend console logs. Common causes: MySQL not running, JWT secret missing, or port 8080 already in use.';
+            break;
+
+          default:
+            this.errorMessage = `Login failed (HTTP ${error.status}).`;
+            this.errorDetails = backendMessage || 'Unexpected error. Check the browser console and backend logs.';
+            break;
+        }
       }
 
     });

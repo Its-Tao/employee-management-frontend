@@ -40,6 +40,11 @@
         <div class="error-message">
           {{ errorMessage }}
         </div>
+        @if (errorDetails) {
+          <div class="error-details">
+            {{ errorDetails }}
+          </div>
+        }
       }
 
       <button
