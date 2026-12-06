@@ -6,10 +6,11 @@ import { API_BASE_URL } from '../core/api-config';
 export interface UserData {
   id: number;
   username: string;
-  password: string;
+  password?: string;
   email: string;
-  employeeId: number;
+  employeeId: number | null;
   roleId: number;
+  roleName?: string;
 }
 
 @Injectable({

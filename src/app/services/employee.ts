@@ -11,7 +11,7 @@ export interface EmployeeData {
   phone: string;
   position: string;
   salary: number;
-  departmentId: number;
+  departmentId: number | null;
   departmentName?: string;
 }
 

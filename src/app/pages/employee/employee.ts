@@ -19,10 +19,12 @@ export class Employee implements OnInit {
     lastName: '',
     email: '',
     phone: '',
-    departmentId: 0,
+    departmentId: null,
     position: '',
     salary: 0,
   };
+
+  editingEmployeeId: number | null = null;
 
   constructor(private employeeService: EmployeeService) {}
 
@@ -46,17 +48,7 @@ export class Employee implements OnInit {
     this.employeeService.addEmployee(this.newEmployee).subscribe({
       next: (employee: EmployeeData) => {
         this.employees.push(employee);
-
-        this.newEmployee = {
-          firstName: '',
-          lastName: '',
-          email: '',
-          phone: '',
-          departmentId: 0,
-          position: '',
-          salary: 0,
-        };
-
+        this.resetForm();
         console.log('Employee added successfully');
       },
 
@@ -67,15 +59,37 @@ export class Employee implements OnInit {
   }
 
   editEmployee(employee: EmployeeData): void {
+    this.editingEmployeeId = employee.id;
     this.newEmployee = {
       firstName: employee.firstName,
       lastName: employee.lastName,
       email: employee.email,
       phone: employee.phone,
-      departmentId: employee.departmentId,
+      departmentId: employee.departmentId ?? null,
       position: employee.position,
       salary: employee.salary,
     };
+  }
+
+  updateEmployee(): void {
+    if (this.editingEmployeeId === null) {
+      return;
+    }
+
+    this.employeeService.updateEmployee(this.editingEmployeeId, this.newEmployee).subscribe({
+      next: (updatedEmployee: EmployeeData) => {
+        const index = this.employees.findIndex((employee) => employee.id === updatedEmployee.id);
+        if (index !== -1) {
+          this.employees[index] = updatedEmployee;
+        }
+        this.resetForm();
+        console.log('Employee updated successfully');
+      },
+
+      error: (error: any) => {
+        console.error('Error updating employee:', error);
+      },
+    });
   }
 
   deleteEmployee(id: number): void {
@@ -90,5 +104,18 @@ export class Employee implements OnInit {
         console.error('Error deleting employee:', error);
       },
     });
+  }
+
+  resetForm(): void {
+    this.newEmployee = {
+      firstName: '',
+      lastName: '',
+      email: '',
+      phone: '',
+      departmentId: null,
+      position: '',
+      salary: 0,
+    };
+    this.editingEmployeeId = null;
   }
 }

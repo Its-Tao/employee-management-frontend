@@ -19,7 +19,7 @@ export class User implements OnInit {
     username: '',
     password: '',
     email: '',
-    employeeId: 0,
+    employeeId: null,
     roleId: 0,
   };
 
@@ -122,7 +122,7 @@ export class User implements OnInit {
       username: '',
       password: '',
       email: '',
-      employeeId: 0,
+      employeeId: null,
       roleId: 0,
     };
 
