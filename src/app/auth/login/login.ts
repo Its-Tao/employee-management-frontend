@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { AuthService, LoginRequest } from '../auth.service';
 
 @Component({
@@ -10,7 +10,9 @@ import { AuthService, LoginRequest } from '../auth.service';
   templateUrl: './login.html',
   styleUrl: './login.css'
 })
-export class Login {
+export class Login implements OnInit {
+
+  private route = inject(ActivatedRoute);
 
   credentials: LoginRequest = {
     username: '',
@@ -25,6 +27,14 @@ export class Login {
     private authService: AuthService,
     private router: Router
   ) {}
+
+  ngOnInit(): void {
+    const sessionExpired = this.route.snapshot.queryParamMap.get('sessionExpired');
+    if (sessionExpired === 'true') {
+      this.errorMessage = 'Your session has expired. Please sign in again.';
+      this.errorDetails = 'Your JWT token is no longer valid. Log in to continue.';
+    }
+  }
 
   onLogin(): void {
 
