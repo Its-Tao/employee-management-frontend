@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { DepartmentService, DepartmentData } from '../../services/department';
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-department',
@@ -11,6 +12,7 @@ import { DepartmentService, DepartmentData } from '../../services/department';
   styleUrl: './department.css',
 })
 export class Department implements OnInit {
+  private authService = inject(AuthService);
   departments: DepartmentData[] = [];
 
   newDepartment: Omit<DepartmentData, 'id'> = {
@@ -26,6 +28,18 @@ export class Department implements OnInit {
   successMessage: string | null = null;
 
   constructor(private departmentService: DepartmentService) {}
+
+  get isAdmin(): boolean {
+    return this.authService.isAdmin();
+  }
+
+  get isHr(): boolean {
+    return this.authService.isHr();
+  }
+
+  get canManageDepartments(): boolean {
+    return this.isAdmin || this.isHr;
+  }
 
   ngOnInit(): void {
     this.loadDepartments();

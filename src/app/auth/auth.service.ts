@@ -13,6 +13,7 @@ export interface AuthResponseDTO {
   token: string;
   tokenType: string;
   username: string;
+  role: string;
   expiresIn: number;
 }
 
@@ -40,6 +41,9 @@ export class AuthService {
         if (response.username) {
           localStorage.setItem('username', response.username);
         }
+        if (response.role) {
+          localStorage.setItem('userRole', response.role);
+        }
       })
     );
   }
@@ -48,8 +52,21 @@ export class AuthService {
     return localStorage.getItem('token');
   }
 
+  getUserRole(): string {
+    return localStorage.getItem('userRole') || 'EMPLOYEE';
+  }
+
+  isAdmin(): boolean {
+    return this.getUserRole() === 'ADMIN';
+  }
+
+  isHr(): boolean {
+    return this.getUserRole() === 'HR';
+  }
+
   logout(): void {
     localStorage.removeItem('token');
     localStorage.removeItem('username');
+    localStorage.removeItem('userRole');
   }
 }

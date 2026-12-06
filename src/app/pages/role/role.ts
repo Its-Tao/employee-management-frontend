@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { RoleService, RoleData } from '../../services/role';
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-role',
@@ -11,6 +12,7 @@ import { RoleService, RoleData } from '../../services/role';
   styleUrl: './role.css',
 })
 export class Role implements OnInit {
+  private authService = inject(AuthService);
   roles: RoleData[] = [];
 
   newRole: Omit<RoleData, 'id'> = {
@@ -26,6 +28,14 @@ export class Role implements OnInit {
   successMessage: string | null = null;
 
   constructor(private roleService: RoleService) {}
+
+  get isAdmin(): boolean {
+    return this.authService.isAdmin();
+  }
+
+  get canManageRoles(): boolean {
+    return this.isAdmin;
+  }
 
   ngOnInit(): void {
     this.loadRoles();

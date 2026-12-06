@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { SalaryService, SalaryData } from '../../../services/salary';
+import { AuthService } from '../../../auth/auth.service';
 
 @Component({
   selector: 'app-salary',
@@ -11,6 +12,7 @@ import { SalaryService, SalaryData } from '../../../services/salary';
   styleUrl: './salary.css',
 })
 export class Salary implements OnInit {
+  private authService = inject(AuthService);
   salaries: SalaryData[] = [];
 
   newSalary: Omit<SalaryData, 'id'> = {
@@ -27,6 +29,18 @@ export class Salary implements OnInit {
   successMessage: string | null = null;
 
   constructor(private salaryService: SalaryService) {}
+
+  get isAdmin(): boolean {
+    return this.authService.isAdmin();
+  }
+
+  get isHr(): boolean {
+    return this.authService.isHr();
+  }
+
+  get canManageSalaries(): boolean {
+    return this.isAdmin || this.isHr;
+  }
 
   ngOnInit(): void {
     this.loadSalaries();

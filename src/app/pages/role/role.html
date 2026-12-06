@@ -31,7 +31,8 @@
       <p class="animate-pulse">Loading roles...</p>
     </div>
   } @else {
-    <!-- Add / Edit Role Form -->
+    <!-- Add / Edit Role Form (Admin only) -->
+    @if (canManageRoles) {
     <div class="bg-white rounded-lg shadow p-6 mb-6">
 
       <h3 class="text-lg font-semibold text-gray-800 mb-5">
@@ -109,8 +110,9 @@
       </form>
 
     </div>
+  }
 
-    <!-- Role List -->
+  <!-- Role List -->
     @if (roles.length === 0) {
       <div class="bg-white rounded-lg shadow p-6 text-center">
         <p class="text-gray-500">No roles found. Add your first role above.</p>
@@ -146,20 +148,24 @@
                   <td class="p-4">{{ role.name }}</td>
                   <td class="p-4">{{ role.description || '—' }}</td>
                   <td class="p-4">
-                    <button
-                      type="button"
-                      (click)="editRole(role)"
-                      [disabled]="saving"
-                      class="text-blue-600 mr-4 disabled:opacity-50">
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      (click)="deleteRole(role.id)"
-                      [disabled]="saving"
-                      class="text-red-600 disabled:opacity-50">
-                      Delete
-                    </button>
+                    @if (canManageRoles) {
+                      <button
+                        type="button"
+                        (click)="editRole(role)"
+                        [disabled]="saving"
+                        class="text-blue-600 mr-4 disabled:opacity-50">
+                        Edit
+                      </button>
+                    }
+                    @if (isAdmin) {
+                      <button
+                        type="button"
+                        (click)="deleteRole(role.id)"
+                        [disabled]="saving"
+                        class="text-red-600 disabled:opacity-50">
+                        Delete
+                      </button>
+                    }
                   </td>
                 </tr>
               }

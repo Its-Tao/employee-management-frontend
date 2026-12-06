@@ -19,6 +19,18 @@ export class Navbar {
     return localStorage.getItem('username') || 'User';
   }
 
+  get userRole(): string {
+    return localStorage.getItem('userRole') || 'EMPLOYEE';
+  }
+
+  isAdmin(): boolean {
+    return this.userRole === 'ADMIN';
+  }
+
+  isHr(): boolean {
+    return this.userRole === 'HR';
+  }
+
   onLogout(): void {
     this.authService.logout();
     localStorage.removeItem('username');

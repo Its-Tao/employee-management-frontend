@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { UserService, UserData } from '../../../services/user';
+import { AuthService } from '../../../auth/auth.service';
 
 @Component({
   selector: 'app-user',
@@ -11,6 +12,7 @@ import { UserService, UserData } from '../../../services/user';
   styleUrl: './user.css',
 })
 export class User implements OnInit {
+  private authService = inject(AuthService);
   users: UserData[] = [];
 
   newUser: Omit<UserData, 'id'> = {
@@ -29,6 +31,14 @@ export class User implements OnInit {
   successMessage: string | null = null;
 
   constructor(private userService: UserService) {}
+
+  get isAdmin(): boolean {
+    return this.authService.isAdmin();
+  }
+
+  get canManageUsers(): boolean {
+    return this.isAdmin;
+  }
 
   ngOnInit(): void {
     this.loadUsers();

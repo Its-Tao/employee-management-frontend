@@ -1,8 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { EmployeeService, EmployeeData } from '../../services/employee';
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-employee',
@@ -12,6 +13,7 @@ import { EmployeeService, EmployeeData } from '../../services/employee';
   styleUrl: './employee.css',
 })
 export class Employee implements OnInit {
+  private authService = inject(AuthService);
   employees: EmployeeData[] = [];
 
   newEmployee: Omit<EmployeeData, 'id' | 'departmentName'> = {
@@ -32,6 +34,18 @@ export class Employee implements OnInit {
   successMessage: string | null = null;
 
   constructor(private employeeService: EmployeeService) {}
+
+  get isAdmin(): boolean {
+    return this.authService.isAdmin();
+  }
+
+  get isHr(): boolean {
+    return this.authService.isHr();
+  }
+
+  get canManageEmployees(): boolean {
+    return this.isAdmin || this.isHr;
+  }
 
   ngOnInit(): void {
     this.loadEmployees();
